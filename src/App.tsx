@@ -1,6 +1,6 @@
 import "./App.css";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import Single from "./components/Single";
 import Serial from "./components/Serial";
 import Image from "./components/Image";
