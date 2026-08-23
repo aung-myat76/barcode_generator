@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import BarcodeLine from "./BarcodeLine";
 
 const Serial = () => {
@@ -21,7 +21,7 @@ const Serial = () => {
             const inc = +increaseBy * +index;
             const subfix = +start + +inc;
             const c = `${prefix}${subfix}`;
-            console.log(c, subfix);
+            console.log(c, subfix, value);
             if (subfix <= +end) {
                 codes.push(c);
             }

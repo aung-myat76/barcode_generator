@@ -1,14 +1,7 @@
-import React, { useRef, useState } from "react";
-import imageCompression from "browser-image-compression";
+import { useRef, useState, type ChangeEvent } from "react";
 // import Tesseract from "tesseract.js";
 import BarcodeLine from "./BarcodeLine";
 import compressImageUnder1MB from "../util/compressedImage";
-
-const options = {
-    maxSizeMB: 0.5, // Target max size under 1MB
-    maxWidthOrHeight: 1920, // Keep image clear enough for OCR
-    useWebWorker: true
-};
 
 const Image = () => {
     const fileRef = useRef<HTMLInputElement>(null);

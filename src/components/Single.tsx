@@ -1,10 +1,9 @@
-import React, { useRef, useState, type ReactNode } from "react";
+import { useRef, useState } from "react";
 import BarcodeLine from "./BarcodeLine";
 
 const Single = () => {
     const inputRef = useRef<HTMLInputElement>(null);
     const [barcode, setBarcode] = useState<string>("");
-    // let barcode: ReactNode | undefined;
 
     const generatorBarcode = () => {
         setBarcode(inputRef.current!.value);
