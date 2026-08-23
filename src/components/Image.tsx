@@ -5,30 +5,31 @@ import compressImageUnder1MB from "../util/compressedImage";
 
 const Image = () => {
     const fileRef = useRef<HTMLInputElement>(null);
-    const [numbers, setNumbers] = useState<string[]>([]);
+    const [barcodes, setbarcodes] = useState<string[]>([]);
+    const [fileName, setFileName] = useState("");
 
-    // const handleUpload = async (e: Event) => {
-    //     const file = e.target.files[0];
-    //     if (!file) return;
+    const [currentIndex, setCurrentIndex] = useState(0);
 
-    //     const {
-    //         data: { text }
-    //     } = await Tesseract.recognize(file, "eng");
-    //     const cleanNumbers = text.replace(/[^0-9]/g, "");
-    //     // const cleanNumbers = text;
-    //     const t = cleanNumbers.split("110");
-    //     console.log(text, cleanNumbers, t);
+    const handlePrev = () => {
+        setCurrentIndex((prev) => (prev > 0 ? prev - 1 : barcodes.length - 1));
+    };
 
-    //     setData(cleanNumbers);
-    // };
+    const handleNext = () => {
+        setCurrentIndex((prev) => (prev < barcodes.length - 1 ? prev + 1 : 0));
+    };
 
     const handleUpload = async (
         e: ChangeEvent<HTMLInputElement>
     ): Promise<void> => {
+        setbarcodes([]);
+        setFileName("");
         const file = e.target.files?.[0];
         if (!file) return;
-
-        setNumbers([]);
+        if (e.target.files && e.target.files[0]) {
+            setFileName(e.target.files[0].name);
+        } else {
+            setFileName("");
+        }
 
         const formData = new FormData();
         const apikey = import.meta.env.VITE_ORC_API;
@@ -50,33 +51,86 @@ const Image = () => {
             const data = await response.json();
             const rawText: string = data.ParsedResults?.[0]?.ParsedText || "";
 
-            // Extract all 10-digit numbers starting with 110
+            // Extract all 10-digit barcodes starting with 110
             const matches = rawText.match(/\b110\d{7}\b/g) || [];
-            setNumbers(Array.from(new Set(matches)));
-            console.log(numbers, matches);
+            setbarcodes(Array.from(new Set(matches)));
+            console.log(barcodes, matches);
         } catch (err) {
             console.error("OCR Error:", err);
         }
     };
     return (
-        <div>
-            <div>
-                <h1>Image Barcode</h1>
+        <div className="image-barcode-container">
+            <div className="image-header">
+                <h2>Image Barcode</h2>
             </div>
-            <div>
+
+            {/* Upload Dropzone */}
+            <div className="upload-box">
                 <input
                     ref={fileRef}
                     accept="image/*"
                     onChange={handleUpload}
                     type="file"
+                    id="barcode-image-input"
+                    className="file-input-hidden"
                 />
-                {/* <button onClick={generatorBarcode}>Generate</button> */}
+                <label
+                    htmlFor="barcode-image-input"
+                    className="file-upload-label">
+                    <span className="upload-icon">&#128194;</span>
+                    <span className="upload-text">
+                        {fileName
+                            ? fileName
+                            : "Choose an image or drop it here"}
+                    </span>
+                    <span className="upload-btn-text">Browse File</span>
+                </label>
             </div>
-            {/* {barcode && <BarcodeLine codes={barcode} />} */}
-            {numbers.length > 0 &&
-                numbers.map((barcode) => (
-                    <BarcodeLine key={barcode} codes={barcode} />
-                ))}
+
+            {/* Scroll Snap Carousel View for Processed Barcodes */}
+            {barcodes.length > 0 && (
+                <div className="carousel-wrapper">
+                    <div className="carousel-counter">
+                        Barcode {currentIndex + 1} of {barcodes.length}
+                    </div>
+
+                    <div className="carousel-display">
+                        <div className="barcode-card">
+                            <BarcodeLine
+                                key={barcodes[currentIndex]}
+                                codes={barcodes[currentIndex]}
+                            />
+                        </div>
+                    </div>
+
+                    {/* Dots Indicator */}
+                    <div className="carousel-indicators">
+                        {barcodes.map((_, index) => (
+                            <button
+                                key={index}
+                                className={`indicator-dot ${index === currentIndex ? "active" : ""}`}
+                                onClick={() => setCurrentIndex(index)}
+                                aria-label={`Go to slide ${index + 1}`}
+                            />
+                        ))}
+                    </div>
+                    <div className="carousel-actions">
+                        <button
+                            className="carousel-nav-btn prev"
+                            onClick={handlePrev}
+                            aria-label="Previous">
+                            &#10094;
+                        </button>
+                        <button
+                            className="carousel-nav-btn next"
+                            onClick={handleNext}
+                            aria-label="Next">
+                            &#10095;
+                        </button>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

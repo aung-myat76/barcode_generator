@@ -10,19 +10,29 @@ const Single = () => {
     };
 
     return (
-        <div>
-            <div>
-                <h1>Single Barcode</h1>
+        <div className="single-generator">
+            <div className="single-header">
+                <h2>Single Barcode</h2>
             </div>
-            <div>
+
+            <div className="input-group">
                 <input
                     ref={inputRef}
                     onChange={(e) => (inputRef.current!.value = e.target.value)}
                     type="number"
+                    placeholder="Enter numbers..."
+                    className="barcode-input"
                 />
-                <button onClick={generatorBarcode}>Generate</button>
+                <button className="submit-btn" onClick={generatorBarcode}>
+                    Generate
+                </button>
             </div>
-            {barcode && <BarcodeLine codes={barcode} />}
+
+            {barcode && (
+                <div className="barcode-preview">
+                    <BarcodeLine codes={barcode} />
+                </div>
+            )}
         </div>
     );
 };
