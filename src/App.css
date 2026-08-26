@@ -432,3 +432,12 @@
     background-color: #2563eb;
     transform: scale(1.25);
 }
+
+.loading {
+    display: flex;
+    justify-items: center;
+    align-items: center;
+    font-weight: bold;
+    font-size: large;
+    text-align: center;
+}

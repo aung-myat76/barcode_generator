@@ -7,6 +7,7 @@ const Image = () => {
     const fileRef = useRef<HTMLInputElement>(null);
     const [barcodes, setbarcodes] = useState<string[]>([]);
     const [fileName, setFileName] = useState("");
+    const [isLoading, setIsLoading] = useState(false);
 
     const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -33,6 +34,7 @@ const Image = () => {
 
         const formData = new FormData();
         const apikey = import.meta.env.VITE_ORC_API;
+        setIsLoading(true);
         const compressedFile = await compressImageUnder1MB(file);
 
         console.log(apikey);
@@ -57,6 +59,8 @@ const Image = () => {
             console.log(barcodes, matches);
         } catch (err) {
             console.error("OCR Error:", err);
+        } finally {
+            setIsLoading(false);
         }
     };
     return (
@@ -64,7 +68,6 @@ const Image = () => {
             <div className="image-header">
                 <h2>Image Barcode</h2>
             </div>
-
             {/* Upload Dropzone */}
             <div className="upload-box">
                 <input
@@ -87,9 +90,8 @@ const Image = () => {
                     <span className="upload-btn-text">Browse File</span>
                 </label>
             </div>
-
             {/* Scroll Snap Carousel View for Processed Barcodes */}
-            {barcodes.length > 0 && (
+            {!isLoading && barcodes.length > 0 && (
                 <div className="carousel-wrapper">
                     <div className="carousel-counter">
                         Barcode {currentIndex + 1} of {barcodes.length}
@@ -130,7 +132,8 @@ const Image = () => {
                         </button>
                     </div>
                 </div>
-            )}
+            )}{" "}
+            {isLoading && <p className="loading">Loading...</p>}
         </div>
     );
 };
