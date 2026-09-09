@@ -5,6 +5,7 @@ import compressImageUnder1MB from "../util/compressedImage";
 
 const Image = () => {
     const fileRef = useRef<HTMLInputElement>(null);
+    const startWithRef = useRef<HTMLInputElement>(null);
     const [barcodes, setbarcodes] = useState<string[]>([]);
     const [fileName, setFileName] = useState("");
     const [isLoading, setIsLoading] = useState(false);
@@ -53,8 +54,11 @@ const Image = () => {
             const data = await response.json();
             const rawText: string = data.ParsedResults?.[0]?.ParsedText || "";
 
-            // Extract all 10-digit barcodes starting with 110
-            const matches = rawText.match(/\b110\d{7}\b/g) || [];
+            // Extract all 10-digit barcodes starting with specify number
+            const startWith = startWithRef.current!.value;
+            const regex = new RegExp(`\\b${startWith}\\d{7}\\b`, "g");
+
+            const matches = rawText.match(regex) || [];
             setbarcodes(Array.from(new Set(matches)));
             console.log(barcodes, matches);
         } catch (err) {
@@ -70,6 +74,20 @@ const Image = () => {
             </div>
             {/* Upload Dropzone */}
             <div className="upload-box">
+                <div className="input-control">
+                    <label htmlFor="startwith">Start with this 3 number</label>
+                    <input
+                        id="startwith"
+                        ref={startWithRef}
+                        defaultValue={110}
+                        maxLength={3}
+                        onChange={(e) =>
+                            (startWithRef.current!.value = e.target.value)
+                        }
+                        type="number"
+                        className="barcode-input"
+                    />
+                </div>
                 <input
                     ref={fileRef}
                     accept="image/*"

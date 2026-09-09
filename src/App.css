@@ -441,3 +441,15 @@
     font-size: large;
     text-align: center;
 }
+
+.input-control {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin: 10px 0;
+}
+
+.input-control label {
+    font-weight: bold;
+}
