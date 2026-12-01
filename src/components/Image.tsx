@@ -25,6 +25,7 @@ const Image = () => {
     ): Promise<void> => {
         setbarcodes([]);
         setFileName("");
+        setCurrentIndex(0);
         const file = e.target.files?.[0];
         if (!file) return;
         if (e.target.files && e.target.files[0]) {
