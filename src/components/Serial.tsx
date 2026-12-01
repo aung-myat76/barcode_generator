@@ -20,7 +20,7 @@ const Serial = () => {
 
     const generatorBarcode = () => {
         setBarcodes([]);
-        setcurrentIndex(0);
+        setCurrentIndex(0);
         const codes: string[] = [];
         const len = +endRef.current!.value - +startRef.current!.value;
         const prefix = prefixRef.current?.value;
